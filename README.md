@@ -89,6 +89,23 @@ ignored; git runs with `core.fsmonitor` disabled and without optional locks) and
 `find_lockfile`. URLs from `direct_url.json` are recorded without credentials. `fasthep_toolbench.misc` has `file_sha256` and
 `file_fingerprint` (full sha256 and size) for hashing files.
 
+## Strict JSON and atomic writes
+
+`fasthep_toolbench.jsonio` (standard library only) stores values that must read back
+unchanged:
+
+- `strict_json_text(value, who=..., indent=None)` returns compact JSON text, or raises
+  `StrictJsonError` (a `ValueError`) when JSON would change the value (tuples, non-string
+  keys) or cannot store it (NaN, infinity, sets, objects). Keys keep their order. `who` is
+  the caller's description of what is stored, for example the kind and producer of a
+  product; it leads the error, and the value in the error text is cut at 200 characters.
+- `atomic_write_bytes(path, data, replace=True)` writes a temporary file next to `path` and
+  renames it, so a reader never sees a partial file; `replace=False` links it instead and
+  never overwrites (it returns `False` when `path` exists).
+- `write_json_atomic(path, value, who=..., indent=None)` checks first, so a refused value
+  leaves an existing file alone, then writes atomically. `read_json(path, what=...)` reads
+  it back; an invalid file raises `StrictJsonError` naming the path.
+
 ## Contributing
 
 You had a look and are interested to contribute? That's great! There are three

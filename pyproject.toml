@@ -48,6 +48,7 @@ all = [
 ]
 test = [
   "httpx",
+  "hypothesis",
   "pytest >=6",
   "pytest-cov >=3",
   "rich",
@@ -55,6 +56,7 @@ test = [
 ]
 dev = [
   "httpx",
+  "hypothesis",
   "pytest >=6",
   "pytest-cov >=3",
   "rich",
