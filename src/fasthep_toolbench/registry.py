@@ -53,8 +53,7 @@ def discover_tool_registry_configs() -> list[dict[str, Any]]:
         raw = loaded() if callable(loaded) else loaded
         if not isinstance(raw, dict):
             msg = (
-                "Tool registry entry point "
-                f"'{entry_point.name}' must return a mapping"
+                f"Tool registry entry point '{entry_point.name}' must return a mapping"
             )
             raise TypeError(msg)
         registry = raw.get("registry", raw)

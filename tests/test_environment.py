@@ -21,7 +21,9 @@ from fasthep_toolbench.package.environment import (
     python_info,
 )
 
-requires_git = pytest.mark.skipif(shutil.which("git") is None, reason="git not installed")
+requires_git = pytest.mark.skipif(
+    shutil.which("git") is None, reason="git not installed"
+)
 
 
 class FakeDistribution:
@@ -36,7 +38,16 @@ class FakeDistribution:
 
 def _git(cwd: Path, *args: str) -> None:
     subprocess.run(
-        ["git", "-C", str(cwd), "-c", "user.email=t@example.org", "-c", "user.name=t", *args],
+        [
+            "git",
+            "-C",
+            str(cwd),
+            "-c",
+            "user.email=t@example.org",
+            "-c",
+            "user.name=t",
+            *args,
+        ],
         check=True,
         capture_output=True,
     )
@@ -54,12 +65,20 @@ def _repository(path: Path) -> Path:
 def test_python_info_has_the_documented_keys() -> None:
     info = python_info()
 
-    assert set(info) == {"version", "implementation", "platform", "executable", "prefix"}
+    assert set(info) == {
+        "version",
+        "implementation",
+        "platform",
+        "executable",
+        "prefix",
+    }
     assert info["version"] == platform.python_version()
 
 
 def test_normalise_name_collapses_separators_and_case() -> None:
-    assert {normalise_name(n) for n in ("Foo_Bar", "foo.bar", "FOO--bar")} == {"foo-bar"}
+    assert {normalise_name(n) for n in ("Foo_Bar", "foo.bar", "FOO--bar")} == {
+        "foo-bar"
+    }
 
 
 def test_installed_distributions_lists_pytest_once_sorted() -> None:
@@ -105,7 +124,9 @@ def test_distribution_info_for_a_missing_package_is_none() -> None:
     assert distribution_info("definitely-not-installed-xyz") is None
 
 
-def _patch_distribution(monkeypatch: pytest.MonkeyPatch, dist: FakeDistribution) -> None:
+def _patch_distribution(
+    monkeypatch: pytest.MonkeyPatch, dist: FakeDistribution
+) -> None:
     monkeypatch.setattr(metadata, "distribution", lambda _name: dist)
 
 
@@ -348,7 +369,9 @@ def test_git_state_disables_repository_controlled_code_and_index_writes(
 
     def run(command: Any, **kwargs: Any) -> CommandResult:
         calls.append((list(command), kwargs))
-        return CommandResult(list(command), 0, "abc\n" if "rev-parse" in command else "", "")
+        return CommandResult(
+            list(command), 0, "abc\n" if "rev-parse" in command else "", ""
+        )
 
     git_state(tmp_path, runner=run)
 

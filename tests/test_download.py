@@ -67,10 +67,10 @@ def test_download_http_failure_propagates_without_creating_file(
     fake_response = FakeResponse(b"<html>not found</html>", error=error)
 
     def fake_get(
-        url: str, # noqa: ARG001
+        url: str,  # noqa: ARG001
         *,
-        follow_redirects: bool, # noqa: ARG001
-        timeout: int, # noqa: ARG001
+        follow_redirects: bool,  # noqa: ARG001
+        timeout: int,  # noqa: ARG001
     ) -> FakeResponse:
         return fake_response
 

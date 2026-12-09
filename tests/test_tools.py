@@ -182,8 +182,7 @@ def test_das_discovery_reads_lists_and_writes_json(tmp_path: Path) -> None:
     list_dir = tmp_path / "list"
     list_dir.mkdir()
     (list_dir / "DATA.txt").write_text(
-        "##### JetMET #####\n"
-        "/JetMET0/Run2024C-MINIv6NANOv15-v1/NANOAOD\n",
+        "##### JetMET #####\n/JetMET0/Run2024C-MINIv6NANOv15-v1/NANOAOD\n",
         encoding="utf-8",
     )
     (list_dir / "MC.txt").write_text(
@@ -246,9 +245,7 @@ def test_das_discovery_reads_lists_and_writes_json(tmp_path: Path) -> None:
 
     datasets = json.loads(paths["datasets"].read_text(encoding="utf-8"))
     files = json.loads(paths["files"].read_text(encoding="utf-8"))
-    cross_sections = json.loads(
-        paths["cross_sections"].read_text(encoding="utf-8")
-    )
+    cross_sections = json.loads(paths["cross_sections"].read_text(encoding="utf-8"))
     combined = json.loads(paths["combined"].read_text(encoding="utf-8"))
 
     assert datasets["datasets"][0]["group"] == "JetMET"
@@ -266,9 +263,7 @@ def test_das_discovery_reads_lists_and_writes_json(tmp_path: Path) -> None:
         {
             "path": "/store/example.root",
             "uris": {
-                "global_xrootd": (
-                    "root://cms-xrd-global.cern.ch///store/example.root"
-                ),
+                "global_xrootd": ("root://cms-xrd-global.cern.ch///store/example.root"),
             },
         }
     ]
@@ -380,7 +375,9 @@ def test_install_tool_writes_versioned_binary_and_link(tmp_path: Path) -> None:
     with tarfile.open(archive, "w:gz") as tar:
         tar.add(source, arcname="d2")
 
-    def fake_downloader(spec: ToolSpec, destination: Path, version: str | None) -> tuple[Path, str]:
+    def fake_downloader(
+        spec: ToolSpec, destination: Path, version: str | None
+    ) -> tuple[Path, str]:
         assert spec.name == "d2"
         assert destination == tmp_path / ".fasthep" / "bin"
         assert version is None
