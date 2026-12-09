@@ -239,11 +239,7 @@ def _run_das_text(
         timeout=timeout,
         x509_proxy=x509_proxy,
     )
-    files = [
-        line.strip()
-        for line in result.stdout.splitlines()
-        if line.strip()
-    ]
+    files = [line.strip() for line in result.stdout.splitlines() if line.strip()]
     return {
         "status": "resolved" if result.ok else "error",
         "query": query,
@@ -347,9 +343,7 @@ def _cross_sections_document(
                 "kind": record["kind"],
                 "group": record.get("group"),
                 "xs_pb": None,
-                "status": (
-                    "missing" if record["kind"] == "mc" else "not_applicable"
-                ),
+                "status": ("missing" if record["kind"] == "mc" else "not_applicable"),
             }
             for record in records
         ],
@@ -395,9 +389,7 @@ def _combined_document(
                     {
                         "path": path,
                         "uris": {
-                            "global_xrootd": (
-                                "root://cms-xrd-global.cern.ch//" + path
-                            ),
+                            "global_xrootd": ("root://cms-xrd-global.cern.ch//" + path),
                         },
                     }
                     for path in file_record.get("files", [])
@@ -405,9 +397,7 @@ def _combined_document(
                 "refs": {
                     "dataset": f"datasets.json#/datasets/{index}",
                     "files": f"files.json#/files/{index}",
-                    "cross_section": (
-                        f"cross_sections.json#/cross_sections/{index}"
-                    ),
+                    "cross_section": (f"cross_sections.json#/cross_sections/{index}"),
                 },
             }
         )

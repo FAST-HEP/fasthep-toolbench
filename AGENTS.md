@@ -82,6 +82,7 @@ Install and run tasks from the repository root:
 ```bash
 pixi install
 pixi run format
+pixi run format-check
 pixi run lint
 pixi run lint-fix
 pixi run typecheck
@@ -94,7 +95,7 @@ pixi run --environment docs docs
 pixi run --environment docs docs-clean
 ```
 
-`check` runs `lint`, `typecheck`, and `test`. `ci` runs `check` and `build`.
+`check` runs `format-check`, `lint`, `typecheck`, and `test`. `ci` runs `check` and `build`.
 Build before `check-dist` so `dist/*` exists. Documentation tasks need the
 `docs` environment because Sphinx is declared there. The Pixi environments
 include `py311`, `py313`, `py314`, and `docs`; use the default environment

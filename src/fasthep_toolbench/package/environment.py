@@ -133,7 +133,11 @@ def _unreadable_note(dist: Any) -> str | None:
         exists = Path(str(dist.locate_file("direct_url.json"))).exists()
     except (AttributeError, NotImplementedError, OSError, TypeError, ValueError):
         return None
-    return "direct_url.json is unreadable (the file exists but could not be read)" if exists else None
+    return (
+        "direct_url.json is unreadable (the file exists but could not be read)"
+        if exists
+        else None
+    )
 
 
 def _read_direct_url(dist: Any) -> tuple[DirectUrl | None, str | None, str | None]:
@@ -216,7 +220,11 @@ def git_state(
             return runner(command, timeout=timeout, env=env)
         except Exception as exc:  # noqa: BLE001 - git_state never raises
             first_line = (str(exc).strip().splitlines() or [""])[0]
-            detail = f"{type(exc).__name__}: {first_line}" if first_line else type(exc).__name__
+            detail = (
+                f"{type(exc).__name__}: {first_line}"
+                if first_line
+                else type(exc).__name__
+            )
             return CommandResult(command, 1, "", f"git could not be run ({detail})")
 
     top = git("rev-parse", "--show-toplevel")

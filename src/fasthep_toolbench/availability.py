@@ -56,8 +56,7 @@ def _candidate_install_dirs(
 ) -> list[tuple[str, Path]]:
     project_root = (project_dir or Path.cwd()).resolve()
     dirs = [
-        (source, candidate)
-        for source, candidate in _project_install_dirs(project_root)
+        (source, candidate) for source, candidate in _project_install_dirs(project_root)
     ]
     if global_bin_dir is not None:
         dirs.append(("global", global_bin_dir))

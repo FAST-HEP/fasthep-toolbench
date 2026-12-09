@@ -47,12 +47,13 @@ sphinxcontrib-mermaid = "*"
 
 [tasks]
 format = "ruff format src tests"
+format-check = "ruff format --check src tests"
 lint = "ruff check src tests"
 lint-fix = "ruff check --fix src tests"
 typecheck = "mypy src tests"
 test = "pytest"
 build = "python -m build"
-check = { depends-on = ["lint", "typecheck", "test"] }
+check = { depends-on = ["format-check", "lint", "typecheck", "test"] }
 ci = { depends-on = ["check", "build"] }
 check-dist = "twine check dist/*"
 docs = "sphinx-build -b html docs docs/_build/html"
