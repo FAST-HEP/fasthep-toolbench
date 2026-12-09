@@ -64,6 +64,9 @@ cross-package use.
 - `src/fasthep_toolbench/misc.py` - small shared helpers, including the file
   hashing functions `file_sha256` and `file_fingerprint` (the one place to hash
   files; do not add copies elsewhere).
+- `src/fasthep_toolbench/jsonio.py` - strict JSON text (`strict_json_text`, refuses what JSON
+  would change), `atomic_write_bytes`, `write_json_atomic` and `read_json`; standard library
+  only, no Flow concept (the caller passes `who`).
 - `src/fasthep_toolbench/_optional.py` - helpers for the optional dependencies
   (`rich`, `httpx`, `tabulate` are extras): missing-extra errors, `require_httpx`,
   and a spinner that is a no-op without `rich`.
@@ -73,6 +76,8 @@ cross-package use.
   tests.
 - `tests/test_download.py` - HTTP download tests.
 - `tests/test_package.py` - import/version smoke test.
+- `tests/test_jsonio.py` - strict JSON and atomic write tests (Hypothesis for the accept and
+  refuse rules and the round trip).
 - `docs/` - Sphinx documentation source.
 
 ## Commands
@@ -122,7 +127,7 @@ profiles or workflows. Do not import Flow compiler internals from Toolbench.
 
 The hard dependencies are `loguru`, `pyyaml` and `sh`. `rich` and `tabulate` belong to
 the `display` extra and `httpx` to the `http` extra. Keep `package/environment.py`,
-`misc.py`, `command.py` and the registry modules free of imports of these packages (and of
+`misc.py`, `jsonio.py`, `command.py` and the registry modules free of imports of these packages (and of
 UI and network code), so that Flow and other core packages can depend on Toolbench
 without them. Import an optional dependency inside the function that uses it (with
 `# noqa: PLC0415` and the reason) or behind a guarded top-level import that raises
