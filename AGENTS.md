@@ -78,7 +78,8 @@ cross-package use.
 - `tests/test_package.py` - import/version smoke test.
 - `tests/test_jsonio.py` - strict JSON and atomic write tests (Hypothesis for the accept and
   refuse rules and the round trip).
-- `docs/` - Sphinx documentation source.
+- `docs/` - Sphinx documentation source; `docs/helpers.md` documents `jsonio` and the file hashing
+  functions (update it when their rules change).
 
 ## Commands
 
