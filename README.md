@@ -43,8 +43,8 @@ packages.
 ## Documentation
 
 This project is in early development. The documentation is available at
-[fasthep-toolbench.readthedocs.io](https://fasthep-toolbench.readthedocs.io/en/latest/)
-and contains mostly fictional features. The most useful information can be found
+[fasthep-toolbench.readthedocs.io](https://fasthep-toolbench.readthedocs.io/en/latest/);
+so far it covers the shared helpers (strict JSON, atomic writes, file hashing). The most useful information can be found
 in the [FAST-HEP documentation](https://fast-hep.github.io/). It describes the
 current status and plans for the FAST-HEP projects, including
 `fasthep-toolbench` (see

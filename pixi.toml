@@ -41,10 +41,9 @@ python = "3.14.*"
 python = ">=3.11"
 sphinx = "*"
 myst-parser = "*"
-pydata-sphinx-theme = "*"
+furo = "*"
+sphinx-autodoc-typehints = "*"
 sphinx-copybutton = "*"
-sphinx-design = "*"
-sphinxcontrib-mermaid = "*"
 
 [tasks]
 format = "ruff format src tests"
