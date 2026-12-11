@@ -12,6 +12,12 @@ stays empty.
 
 ## [Unreleased]
 
+## [2026.12.1] - 2026-12-11
+
+### Added
+
+- **jsonio**: Add strict JSON text and atomic JSON writes (2026-12-09)
+
 ## [2026.11.1] - 2026-11-02
 
 ### Added
