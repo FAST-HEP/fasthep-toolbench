@@ -12,6 +12,12 @@ stays empty.
 
 ## [Unreleased]
 
+## [2026.12.3] - 2026-12-16
+
+### Added
+
+- **tools**: Register and install pixi (2026-12-16)
+
 ## [2026.12.1] - 2026-12-11
 
 ### Added
