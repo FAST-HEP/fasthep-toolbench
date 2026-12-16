@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import platform
 import shutil
 import sys
 import tarfile
@@ -232,8 +233,8 @@ def test_release_asset_selection_matches_pixi_names(
             )
         ]
     }
-    monkeypatch.setattr(install.platform, "system", lambda: system)
-    monkeypatch.setattr(install.platform, "machine", lambda: machine)
+    monkeypatch.setattr(platform, "system", lambda: system)
+    monkeypatch.setattr(platform, "machine", lambda: machine)
 
     assert install.select_release_asset(release, "pixi")["name"] == expected
 
