@@ -20,6 +20,15 @@ from fasthep_toolbench._optional import require_httpx
 from fasthep_toolbench.loader import load_tool_binding
 from fasthep_toolbench.model import ToolSpec
 
+INSTALLABLE_TOOLS = ("d2", "pixi")
+
+_ARCH_TOKENS = {
+    "x86_64": ["amd64", "x86_64"],
+    "amd64": ["amd64", "x86_64"],
+    "arm64": ["arm64", "aarch64"],
+    "aarch64": ["arm64", "aarch64"],
+}
+
 
 @dataclass(frozen=True)
 class InstallResult:
@@ -60,17 +69,18 @@ def install_tool(
     destination = install_dir or project_bin_dir(project_dir)
     destination.mkdir(parents=True, exist_ok=True)
 
-    if name != "d2":
+    if name not in INSTALLABLE_TOOLS:
         msg = f"Automatic installation is not implemented for tool '{name}'"
         raise NotImplementedError(msg)
 
-    archive_path, resolved_version = (downloader or download_d2_release_asset)(
+    executable = str(binding.spec.availability.get("executable", name))
+    archive_path, resolved_version = (downloader or download_release_asset)(
         binding.spec,
         destination,
         version,
     )
-    binary = _extract_binary(archive_path, destination, "d2", resolved_version)
-    link = destination / "d2"
+    binary = _extract_binary(archive_path, destination, executable, resolved_version)
+    link = destination / executable
     _replace_symlink(link, binary.name)
     return InstallResult(
         tool=name,
@@ -91,16 +101,16 @@ def install_plan_text(name: str, *, install_dir: Path | None = None) -> str:
     return f"Tool: {name}\nSource: {source}\nInstall path: {link}\n"
 
 
-def download_d2_release_asset(
+def download_release_asset(
     spec: ToolSpec,
     destination: Path,
     version: str | None,
 ) -> tuple[Path, str]:
     httpx = require_httpx()
-    repo = str(spec.install.get("repo", "terrastruct/d2"))
+    repo = str(spec.install["repo"])
     release = _github_release(repo, version)
     tag = str(release["tag_name"])
-    asset = _select_release_asset(release)
+    asset = select_release_asset(release, spec.name)
     url = str(asset["browser_download_url"])
     filename = str(asset["name"])
     output = destination / filename
@@ -125,14 +135,14 @@ def _github_release(repo: str, version: str | None) -> Mapping[str, Any]:
     return raw
 
 
-def _select_release_asset(release: Mapping[str, Any]) -> Mapping[str, Any]:
+def select_release_asset(release: Mapping[str, Any], tool: str) -> Mapping[str, Any]:
     assets = release.get("assets", [])
     if not isinstance(assets, list):
         msg = "GitHub release assets must be a list"
         raise TypeError(msg)
     system = platform.system().lower()
     machine = platform.machine().lower()
-    arch_tokens = ["amd64", "x86_64"] if machine in {"x86_64", "amd64"} else [machine]
+    arch_tokens = _ARCH_TOKENS.get(machine, [machine])
     for asset in assets:
         if not isinstance(asset, Mapping):
             continue
@@ -143,7 +153,7 @@ def _select_release_asset(release: Mapping[str, Any]) -> Mapping[str, Any]:
             and name.endswith((".tar.gz", ".tgz", ".zip"))
         ):
             return asset
-    msg = f"No compatible d2 release asset found for {system}/{machine}"
+    msg = f"No compatible {tool} release asset found for {system}/{machine}"
     raise ValueError(msg)
 
 

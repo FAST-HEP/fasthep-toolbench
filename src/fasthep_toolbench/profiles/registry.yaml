@@ -6,3 +6,6 @@ registry:
     d2:
       spec: fasthep_toolbench.graph.d2:D2_SPEC
       impl: fasthep_toolbench.graph.d2:run_d2
+    pixi:
+      spec: fasthep_toolbench.pixi:PIXI_SPEC
+      impl: fasthep_toolbench.pixi:run_pixi

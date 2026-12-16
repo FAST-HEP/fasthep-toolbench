@@ -64,7 +64,7 @@ def test_install_helpers_import_without_httpx_and_fail_only_when_downloading() -
         "from pathlib import Path\n"
         "import fasthep_toolbench.install as install\n"
         "try:\n"
-        "    install.download_d2_release_asset(None, Path('.'), None)\n"
+        "    install.download_release_asset(None, Path('.'), None)\n"
         "except ImportError as exc:\n"
         "    print(exc)\n"
     )

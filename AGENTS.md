@@ -56,6 +56,8 @@ cross-package use.
 - `src/fasthep_toolbench/cms/das.py` - `cms.dasgoclient` adapter and CMS DAS
   dataset-list discovery helpers.
 - `src/fasthep_toolbench/graph/d2.py` - D2 external-tool adapter.
+- `src/fasthep_toolbench/pixi.py` - pixi external-tool adapter (the installable tool
+  worker-environment packing needs).
 - `src/fasthep_toolbench/http/download.py` - HTTP download helpers.
 - `src/fasthep_toolbench/package/` - package import and version discovery
   helpers; `package/environment.py` holds the pure environment and git-state
