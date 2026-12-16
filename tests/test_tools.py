@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 import sh
 
+from fasthep_toolbench import install, pixi
 from fasthep_toolbench.cms import das
 from fasthep_toolbench.command import CommandResult, run_command
 from fasthep_toolbench.graph import d2
@@ -131,6 +132,7 @@ def test_list_registered_tools_includes_builtin() -> None:
     assert list_registered_tools(include_entry_points=False) == [
         "cms.dasgoclient",
         "d2",
+        "pixi",
     ]
     assert "cms.dasgoclient" in tools_list_text(include_entry_points=False)
     assert "d2" in tools_list_text(include_entry_points=False)
@@ -154,6 +156,86 @@ def test_load_tool_binding_loads_d2_spec_and_impl() -> None:
     assert not binding.spec.params["output"].required
     assert binding.spec.params["format"].default == "svg"
     assert binding.impl.__name__ == "run_d2"
+
+
+def test_registry_lists_pixi_with_spec_and_impl() -> None:
+    binding = load_tool_binding("pixi", include_entry_points=False)
+
+    assert binding.spec.name == "pixi"
+    assert binding.spec.availability["executable"] == "pixi"
+    assert binding.spec.install["repo"] == "prefix-dev/pixi"
+    assert binding.impl.__name__ == "run_pixi"
+
+
+def test_run_pixi_runs_the_found_executable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen: list[list[str]] = []
+
+    def fake_run_command(command: list[str]) -> CommandResult:
+        seen.append(command)
+        return CommandResult(command=command, exit_code=0, stdout="", stderr="")
+
+    monkeypatch.setattr(pixi, "run_command", fake_run_command)
+    availability = ToolAvailability(
+        available=True, method="path", executable="pixi", path="/x/pixi"
+    )
+
+    pixi.run_pixi(args=["--version"], availability=availability)
+
+    assert seen == [["/x/pixi", "--version"]]
+
+
+def test_install_tool_installs_pixi_with_a_fake_downloader(tmp_path: Path) -> None:
+    archive = tmp_path / "pixi.tar.gz"
+    source = tmp_path / "source" / "pixi"
+    source.parent.mkdir()
+    source.write_text("#!/bin/sh\n", encoding="utf-8")
+    source.chmod(0o755)
+    with tarfile.open(archive, "w:gz") as tar:
+        tar.add(source, arcname="pixi")
+    bin_dir = tmp_path / "bin"
+
+    def fake_downloader(
+        spec: ToolSpec, destination: Path, version: str | None
+    ) -> tuple[Path, str]:
+        assert spec.name == "pixi"
+        assert destination == bin_dir
+        assert version is None
+        return archive, "0.60.0"
+
+    result = install_tool("pixi", install_dir=bin_dir, downloader=fake_downloader)
+
+    assert result.installed is True
+    assert result.link == bin_dir / "pixi"
+    assert result.link.is_symlink()
+    assert result.link.readlink() == Path("pixi-0.60.0")
+
+
+@pytest.mark.parametrize(
+    ("system", "machine", "expected"),
+    [
+        ("Linux", "x86_64", "pixi-x86_64-unknown-linux-musl.tar.gz"),
+        ("Darwin", "arm64", "pixi-aarch64-apple-darwin.tar.gz"),
+    ],
+)
+def test_release_asset_selection_matches_pixi_names(
+    monkeypatch: pytest.MonkeyPatch, system: str, machine: str, expected: str
+) -> None:
+    release = {
+        "assets": [
+            {"name": name, "browser_download_url": f"https://x/{name}"}
+            for name in (
+                "pixi-x86_64-unknown-linux-musl.tar.gz.sha256",
+                "pixi-x86_64-unknown-linux-musl.tar.gz",
+                "pixi-aarch64-apple-darwin.tar.gz",
+            )
+        ]
+    }
+    monkeypatch.setattr(install.platform, "system", lambda: system)
+    monkeypatch.setattr(install.platform, "machine", lambda: machine)
+
+    assert install.select_release_asset(release, "pixi")["name"] == expected
 
 
 def test_tool_spec_from_obj_normalises_raw_spec() -> None:
